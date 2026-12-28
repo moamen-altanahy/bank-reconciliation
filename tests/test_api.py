@@ -172,5 +172,5 @@ def test_pages_render(client):
 
 
 def test_openapi_docs_are_served(client):
-    assert client.get("/docs").status_code == 200
-    assert client.get("/openapi.json").status_code == 200
+    assert client.get("/api/docs").status_code == 200
+    assert client.get("/api/openapi.json").status_code == 200

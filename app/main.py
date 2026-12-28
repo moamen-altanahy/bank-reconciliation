@@ -25,15 +25,19 @@ from .ingest import IngestError, parse_all
 from .sample import build_dataset
 
 ROOT = Path(__file__).resolve().parent.parent
-STATIC = Path(__file__).resolve().parent / "static"
+PUBLIC = ROOT / "public"
+STATIC = PUBLIC / "static"
 
 app = FastAPI(
     title="Mizan reconciliation API",
     version="1.0.0",
     description="Three-way reconciliation of a bank statement, a sales ledger and a payments export.",
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
 )
 
-app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
+app.mount("/static", StaticFiles(directory=STATIC, check_dir=False), name="static")
 
 _bootstrapped = False
 
@@ -134,11 +138,12 @@ def _run_or_404(run_id: str) -> dict:
 
 # -- pages -------------------------------------------------------------
 def _page(name: str) -> HTMLResponse:
-    return HTMLResponse((STATIC / name).read_text(encoding="utf-8"))
+    return HTMLResponse((PUBLIC / name).read_text(encoding="utf-8"))
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def index() -> HTMLResponse:
+    """Local convenience: in production the static file in public/ is served first."""
     _bootstrap()
     return _page("index.html")
 
