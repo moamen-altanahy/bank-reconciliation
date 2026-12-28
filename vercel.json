@@ -1,17 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "version": 2,
-  "builds": [
-    {
-      "src": "api/index.py",
-      "use": "@vercel/python",
-      "config": {
-        "maxLambdaSize": "30mb",
-        "includeFiles": ["app/**", "metrics.json", "data/**"]
-      }
-    }
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index" }
   ],
-  "routes": [
-    { "src": "/(.*)", "dest": "api/index.py" }
-  ]
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 30,
+      "includeFiles": "{app,data}/**"
+    }
+  }
 }
