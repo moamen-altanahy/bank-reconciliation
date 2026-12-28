@@ -36,7 +36,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: metrics
-          path: metrics.json
+          path: |
+            metrics.json
+            status.json
 
   test-postgres:
     name: tests (PostgreSQL 16)
@@ -82,7 +84,7 @@ jobs:
         run: |
           git config user.name "mizan-ci"
           git config user.email "ci@users.noreply.github.com"
-          git add metrics.json
+          git add metrics.json status.json
           if git diff --cached --quiet; then
             echo "metrics unchanged"
           else

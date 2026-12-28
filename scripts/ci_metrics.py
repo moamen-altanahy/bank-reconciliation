@@ -146,6 +146,21 @@ def main() -> None:
         "runtime": {"python": sys.version.split()[0]},
     }
     (ROOT / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+
+    # The portfolio site reads a status file in its own shape, from a URL that
+    # allows cross-origin reads. Keep both files coming from the same run.
+    status = {
+        "available": True,
+        "generated_at": metrics["generated_at"],
+        "ci": {"runId": metrics["ci"]["run_id"], "commit": metrics["ci"]["commit"],
+               "url": metrics["ci"]["url"]},
+        "tests": {"total": metrics["tests"]["total"], "passed": metrics["tests"]["passed"]},
+        "coverage": {"lines": metrics["coverage"]["percent"]},
+        "load": metrics["load"],
+        "reconciliation": metrics["reconciliation"],
+        "performance": metrics["performance"],
+    }
+    (ROOT / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: metrics[k] for k in ("tests", "coverage", "performance")}, indent=2))
 
 
