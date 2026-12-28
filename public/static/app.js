@@ -408,6 +408,32 @@ async function submitUpload(event) {
   }
 }
 
+/* A public copy runs with a write key configured, so the API refuses anonymous
+   writes. Say so plainly and turn the write controls off instead of letting a
+   visitor press a button that can only fail. */
+async function applyWriteLock() {
+  let health;
+  try { health = await api('/api/health'); } catch (error) { return; }
+  if (!health || !health.writes_locked) return;
+  const run = $('#new-run');
+  if (run) {
+    run.disabled = true;
+    run.textContent = 'Read-only demo';
+    run.title = 'This public copy is read-only. The run you see is the seeded sample.';
+  }
+  const upload = $('#open-upload');
+  if (upload) {
+    upload.disabled = true;
+    upload.title = 'Uploads need an API key, so this public copy does not accept them.';
+  }
+  const host = run && run.parentElement;
+  if (host) {
+    const note = el('p', { class: 'read-only-note' },
+      'This public copy is read-only: the run you see is the seeded sample. Re-running and uploading need an API key, which is what keeps the write endpoints from being filled by bots.');
+    host.insertBefore(note, run.nextSibling);
+  }
+}
+
 /* ------------------------------------------------------------------- init */
 function wire() {
   $('#run-select').addEventListener('change', (event) => loadRun(event.target.value));
@@ -450,6 +476,7 @@ function wire() {
   $('#scrim').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeDrawer(); closeUpload(); } });
   $('#open-upload').addEventListener('click', openUpload);
+  applyWriteLock();
   $('#close-upload').addEventListener('click', closeUpload);
   $('#upload-form').addEventListener('submit', submitUpload);
 }

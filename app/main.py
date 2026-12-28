@@ -163,9 +163,15 @@ def metrics_file() -> Response:
 
 
 # -- API ---------------------------------------------------------------
+def _writes_locked() -> bool:
+    """True when a write key is configured, so the API refuses anonymous writes."""
+    return bool(os.environ.get("RECON_WRITE_KEY", "").strip())
+
+
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "time": date.today().isoformat()}
+    return {"status": "ok", "time": date.today().isoformat(),
+            "writes_locked": _writes_locked()}
 
 
 @app.get("/status.json", include_in_schema=False)
@@ -187,6 +193,7 @@ def status_file() -> dict:
         "load": data.get("load", {}),
         "reconciliation": data.get("reconciliation", {}),
         "performance": data.get("performance", {}),
+        "writes_locked": _writes_locked(),
     }
 
 

@@ -158,6 +158,14 @@ def test_write_key_is_enforced_when_configured(client, monkeypatch):
     assert created.status_code == 201
 
 
+def test_health_reports_whether_writes_are_locked(client, monkeypatch):
+    assert client.get("/api/health").json()["writes_locked"] is False
+    monkeypatch.setenv("RECON_WRITE_KEY", "secret-key")
+    body = client.get("/api/health").json()
+    assert body["writes_locked"] is True
+    assert client.get("/status.json").json()["writes_locked"] is True
+
+
 def test_metrics_endpoint_is_json(client):
     response = client.get("/api/metrics")
     assert response.status_code == 200

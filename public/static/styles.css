@@ -244,3 +244,5 @@ main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
   .topnav { display: none; }
   .filters input[type=search] { min-width: 0; width: 100%; }
 }
+
+.read-only-note{margin:.55rem 0 0;max-width:46ch;font-size:.8rem;line-height:1.45;color:#5b6b73}
