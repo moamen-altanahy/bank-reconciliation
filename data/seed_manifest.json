@@ -1,0 +1,110 @@
+{
+  "seed": 20261228,
+  "statement_start": "2026-09-06",
+  "statement_end": "2026-11-30",
+  "counts": {
+    "invoices": 119,
+    "payments": 111,
+    "bank_lines": 113
+  },
+  "entries": [
+    {
+      "code": "FEE",
+      "type": "bank_fee",
+      "anchor": "INV-1001",
+      "amount_cents": 7500,
+      "note": "card fee deducted before deposit"
+    },
+    {
+      "code": "DUP-BANK",
+      "type": "duplicate_bank_entry",
+      "anchor": "INV-1004",
+      "amount_cents": 351400,
+      "note": "statement line repeated"
+    },
+    {
+      "code": "RND",
+      "type": "rounding",
+      "anchor": "INV-1008",
+      "amount_cents": 4,
+      "note": "4 cents lost to rounding"
+    },
+    {
+      "code": "DUP-PAY",
+      "type": "duplicate_payment",
+      "anchor": "INV-1015",
+      "amount_cents": 379500,
+      "note": "same invoice collected twice"
+    },
+    {
+      "code": "MISSING-BANK",
+      "type": "payment_not_on_statement",
+      "anchor": "INV-1022",
+      "amount_cents": 78400,
+      "note": "collection recorded, no deposit on the statement"
+    },
+    {
+      "code": "OVER",
+      "type": "overpayment",
+      "anchor": "INV-1029",
+      "amount_cents": 150000,
+      "note": "1,500.00 over the invoice"
+    },
+    {
+      "code": "UNDER",
+      "type": "underpayment",
+      "anchor": "INV-1036",
+      "amount_cents": 200000,
+      "note": "2,000.00 short"
+    },
+    {
+      "code": "TIMING",
+      "type": "timing_difference",
+      "anchor": "INV-1043",
+      "amount_cents": 278700,
+      "note": "deposited 12 days after collection"
+    },
+    {
+      "code": "NO-INVOICE",
+      "type": "invoice_not_found",
+      "anchor": "INV-9901",
+      "amount_cents": 287800,
+      "note": "paid against an invoice the ledger does not have"
+    },
+    {
+      "code": "BATCH",
+      "type": "batched_deposit",
+      "anchor": "PAYOUT-88213",
+      "amount_cents": 485900,
+      "note": "one payout covers three collections"
+    },
+    {
+      "code": "MULTI",
+      "type": "multi_invoice_receipt",
+      "anchor": "BATCH-4417",
+      "amount_cents": 500000,
+      "note": "one transfer settles two invoices"
+    },
+    {
+      "code": "NO-REF",
+      "type": "reference_missing",
+      "anchor": "INV-1064",
+      "amount_cents": 230400,
+      "note": "right amount and payer, no reference"
+    },
+    {
+      "code": "UNKNOWN-IN",
+      "type": "unidentified_receipt",
+      "anchor": "CASH DEPOSIT BRANCH 012",
+      "amount_cents": 735000,
+      "note": "receipt nobody can explain"
+    },
+    {
+      "code": "CHARGE",
+      "type": "unrecorded_bank_charge",
+      "anchor": "MONTHLY ACCOUNT FEE",
+      "amount_cents": 2500,
+      "note": "account fee not in the ledger"
+    }
+  ]
+}

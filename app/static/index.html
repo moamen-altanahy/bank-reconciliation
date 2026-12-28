@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mizan — bank reconciliation workspace</title>
+<meta name="description" content="Three-way reconciliation of a bank statement, a sales ledger and a payments export, with every discrepancy explained and an action attached to it.">
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><path d='M22 68h56M50 26v42M30 40h40' stroke='white' stroke-width='7' stroke-linecap='round'/></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 17h16M12 4v13M6 8h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+    </span>
+    <div>
+      <strong>Mizan</strong>
+      <span class="tagline">reconciliation workspace</span>
+    </div>
+  </div>
+  <nav class="topnav">
+    <a href="#workspace" class="active">Workspace</a>
+    <a href="/case-study">Case study</a>
+    <a href="/docs">API docs</a>
+    <a href="https://github.com/moamen-altanahy/bank-reconciliation" rel="noopener">Code</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="ci-badge" id="ci-badge" title="Numbers produced by the CI pipeline">CI: loading…</span>
+    <select id="run-select" aria-label="Reconciliation run"></select>
+    <button class="btn primary" id="new-run">Run reconciliation</button>
+  </div>
+</header>
+
+<main id="workspace">
+  <section class="hero">
+    <div>
+      <h1>Three sources. One answer.</h1>
+      <p class="lede">A bank statement, a sales ledger and a payments export, matched line by line. Every difference is classified, explained in plain English, and given the accounting action that closes it.</p>
+    </div>
+    <div class="hero-actions">
+      <button class="btn" id="open-upload">Upload my own CSVs</button>
+      <a class="btn ghost" href="/case-study">Read the case study</a>
+    </div>
+  </section>
+
+  <p class="sample-note" id="sample-note"></p>
+
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+
+  <section class="split">
+    <div class="card" id="recon-card">
+      <h2>How the money reconciles</h2>
+      <table class="mini-table" id="recon-table"></table>
+    </div>
+    <div class="card" id="types-card">
+      <h2>Discrepancies by type</h2>
+      <div class="type-list" id="type-list"></div>
+    </div>
+  </section>
+
+  <section class="card table-card">
+    <div class="table-head">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="discrepancies" role="tab">Discrepancies <span class="count" id="disc-count">0</span></button>
+        <button class="tab" data-tab="matches" role="tab">Matched pairs</button>
+        <button class="tab" data-tab="sources" role="tab">Source rows</button>
+      </div>
+      <div class="filters" id="filters">
+        <input type="search" id="search" placeholder="Search reason, invoice, reference" aria-label="Search discrepancies">
+        <select id="filter-severity" aria-label="Filter by severity">
+          <option value="">All severities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+          <option value="info">Info</option>
+        </select>
+        <select id="filter-status" aria-label="Filter by status">
+          <option value="">Any status</option>
+          <option value="open">Open</option>
+          <option value="resolved">Resolved</option>
+          <option value="accepted">Accepted</option>
+        </select>
+        <select id="filter-type" aria-label="Filter by type"><option value="">All types</option></select>
+        <a class="btn small ghost" id="export" href="#">Export CSV</a>
+      </div>
+    </div>
+
+    <div id="panel-discrepancies">
+      <table class="data-table" id="disc-table">
+        <thead>
+          <tr><th>Severity</th><th>Type</th><th>Reference</th><th>Reason</th><th class="right">Amount (EGP)</th><th>Status</th></tr>
+        </thead>
+        <tbody id="disc-body"></tbody>
+      </table>
+      <div class="empty" id="disc-empty" hidden>No discrepancies match these filters.</div>
+    </div>
+
+    <div id="panel-matches" hidden>
+      <table class="data-table">
+        <thead><tr><th>Type</th><th>Confidence</th><th>Bank line</th><th>Payment</th><th>Invoice</th><th class="right">Amount (EGP)</th></tr></thead>
+        <tbody id="match-body"></tbody>
+      </table>
+    </div>
+
+    <div id="panel-sources" hidden>
+      <div class="source-switch" id="source-switch">
+        <button class="chip active" data-kind="bank">Bank statement</button>
+        <button class="chip" data-kind="invoices">Sales ledger</button>
+        <button class="chip" data-kind="payments">Payments export</button>
+      </div>
+      <table class="data-table" id="source-table">
+        <thead id="source-head"></thead>
+        <tbody id="source-body"></tbody>
+      </table>
+      <p class="hint" id="source-hint"></p>
+    </div>
+  </section>
+
+  <footer class="page-foot">
+    <p><strong>Synthetic data.</strong> The sample ledger is invented: fictional companies, generated amounts, planted discrepancies. No client data is used anywhere in this tool.</p>
+    <p>Built by <a href="https://moamen-altanahy.github.io/">Moamen Altanahy</a> · <a href="/docs">API</a> · <a href="/api/metrics">CI metrics</a></p>
+  </footer>
+</main>
+
+<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="drawer-title">
+  <div class="drawer-inner" id="drawer-inner"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="modal" id="upload-modal" hidden role="dialog" aria-modal="true" aria-labelledby="upload-title">
+  <div class="modal-inner">
+    <h2 id="upload-title">Upload your own period</h2>
+    <p class="hint">Three CSVs. Column names are matched loosely (date / description / reference / amount, and credit+debit works too). Max 5 MB and 50,000 rows per file.</p>
+    <form id="upload-form">
+      <label>Bank statement<input type="file" name="bank" accept=".csv,text/csv" required></label>
+      <label>Sales ledger<input type="file" name="ledger" accept=".csv,text/csv" required></label>
+      <label>Payments export<input type="file" name="payments" accept=".csv,text/csv" required></label>
+      <label>Label<input type="text" name="label" placeholder="e.g. October 2026" maxlength="120"></label>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="close-upload">Cancel</button>
+        <button type="submit" class="btn primary" id="upload-submit">Reconcile</button>
+      </div>
+      <div class="upload-errors" id="upload-errors" hidden></div>
+    </form>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

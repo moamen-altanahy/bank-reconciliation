@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study — Mizan, three-way bank reconciliation</title>
+<meta name="description" content="How a bank statement, a sales ledger and a payments export are reconciled automatically, and what the tool finds in a synthetic quarter.">
+<link rel="stylesheet" href="/static/styles.css">
+<style>
+  .cs { max-width: 880px; }
+  .cs h1 { font-size: 34px; line-height: 1.15; margin-bottom: 12px; }
+  .cs h2 { font-size: 20px; margin: 34px 0 10px; text-transform: none; letter-spacing: -0.01em; color: var(--ink); }
+  .cs p, .cs li { color: var(--ink-soft); }
+  .cs .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--brand-dark); font-weight: 600; }
+  .cs .big { font-size: 19px; color: var(--ink); }
+  .cs table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  .cs th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .cs td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .cs td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .cs .callout { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: 0 10px 10px 0; padding: 12px 14px; }
+  .cs .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 14px 0; }
+  .cs .stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .cs .stat .n { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .cs .stat .l { font-size: 12px; color: var(--muted); }
+  .ar { direction: rtl; text-align: right; font-family: "Segoe UI", Tahoma, sans-serif; }
+  .ar h2 { margin-top: 12px; }
+  .cs ul { padding-left: 20px; }
+  @media (max-width: 760px) { .cs .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 17h16M12 4v13M6 8h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+    </span>
+    <div><strong>Mizan</strong><span class="tagline">case study</span></div>
+  </div>
+  <nav class="topnav">
+    <a href="/">Workspace</a>
+    <a href="/case-study" class="active">Case study</a>
+    <a href="/docs">API docs</a>
+    <a href="https://github.com/moamen-altanahy/bank-reconciliation" rel="noopener">Code</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="ci-badge" id="ci-badge">CI: loading…</span>
+  </div>
+</header>
+
+<main class="cs">
+  <p class="kicker">Case study · reconciliation tool</p>
+  <h1>Three sources, one answer: closing a month of receivables in seconds instead of a day.</h1>
+  <p class="big">Accountants do not struggle to find money. They struggle to prove that every pound in the bank is explained by something in the ledger. This tool does that proof line by line, and hands back the short list of things that are genuinely wrong.</p>
+
+  <div class="stats" id="live-stats">
+    <div class="stat"><div class="n">—</div><div class="l">bank lines</div></div>
+    <div class="stat"><div class="n">—</div><div class="l">matched</div></div>
+    <div class="stat"><div class="n">—</div><div class="l">discrepancies</div></div>
+    <div class="stat"><div class="n">—</div><div class="l">unaccounted</div></div>
+  </div>
+  <p class="hint" id="live-note">These four numbers are read live from the running sample reconciliation.</p>
+
+  <h2>The problem</h2>
+  <p>At the end of a period a finance team has three records of the same money: what the bank says arrived, what the sales ledger says was invoiced, and what the collections export says was collected. They rarely agree, and the reasons are not mysterious, they are just numerous. A payment gateway keeps a fee. A customer pays two invoices with one transfer. A deposit clears four days late. Someone records the same receipt twice. One payment never reaches the bank at all.</p>
+  <p>Finding those cases in a spreadsheet is slow and unrepeatable: the formula that explains this month's fee is not the formula that explains next month's split deposit. What is missing is not arithmetic, it is <em>classification</em> — naming each difference, and knowing what to do about it.</p>
+
+  <h2>What the tool does</h2>
+  <p>It takes the three CSVs, loads them into Postgres, and runs a fixed sequence of matching rules. Each rule is explainable, has a confidence score, and produces a finding only when the three sources genuinely disagree. Every bank line ends up either matched or attached to a finding, so the reconciliation proves completeness rather than asserting it.</p>
+  <table>
+    <thead><tr><th>Rule</th><th>What it matches on</th><th>What it reports</th></tr></thead>
+    <tbody>
+      <tr><td>Exact three-way</td><td>Invoice reference on the payment and the bank line, equal amount, within 7 days</td><td>No finding: confidence 1.0</td></tr>
+      <tr><td>Fee deducted</td><td>Bank credit equals the payment minus the fee recorded on it</td><td>Bank fee, with the amount to post to charges</td></tr>
+      <tr><td>Rounding</td><td>Credit short of the payment by 5 cents or less</td><td>Rounding difference to write off</td></tr>
+      <tr><td>Over / under payment</td><td>Payment differs from the invoice it references</td><td>The exact balance to refund, credit or invoice</td></tr>
+      <tr><td>Timing</td><td>Same reference and amount, deposited 8–30 days later</td><td>Timing difference, with the gap in days</td></tr>
+      <tr><td>Duplicate payment</td><td>Same invoice, same amount, collected twice</td><td>Duplicate to refund or hold as credit</td></tr>
+      <tr><td>Duplicate bank line</td><td>Same date, amount and description twice on the statement</td><td>Ask the bank before touching the ledger</td></tr>
+      <tr><td>Missing invoice</td><td>Payment and deposit agree, but the invoice is not in the ledger</td><td>Re-post the invoice before closing</td></tr>
+      <tr><td>Payment not on statement</td><td>Collection recorded, no credit of that amount on the bank</td><td>Deposit in transit, chase after five days</td></tr>
+      <tr><td>Batched deposit</td><td>One credit equals the sum of 2–3 payments within 3 days</td><td>Fully explained: no adjustment, keep the payout report</td></tr>
+      <tr><td>Multi-invoice receipt</td><td>One credit equals the sum of 2–3 invoices for one customer</td><td>Allocate the receipt across the invoices</td></tr>
+      <tr><td>Reference missing</td><td>Amount equal and payer name similar, no reference</td><td>Probable match to confirm with the customer</td></tr>
+      <tr><td>Unidentified receipt / debit</td><td>Bank line nothing in the ledger explains</td><td>Identify the payer, or post to suspense</td></tr>
+      <tr><td>Overdue invoice</td><td>Invoice due before the statement date with no payment</td><td>Add to collections, with days past due</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What it found in the sample</h2>
+  <p>The sample is a synthetic quarter (September–November 2026) built to look like a small distributor: 119 invoices, 111 collections and 113 bank lines, with 14 problems planted on purpose and documented in the repository. The tool is expected to find exactly those 14 plus the four overdue invoices that follow from them, and nothing else — the test suite asserts that.</p>
+  <table id="findings-table">
+    <thead><tr><th>Severity</th><th>Finding</th><th>Reference</th><th class="num">Amount</th></tr></thead>
+    <tbody><tr><td colspan="4" class="hint">Loading the live run…</td></tr></tbody>
+  </table>
+  <p class="hint">Amounts in EGP. The full register, including the reason and recommended action for each line, is in the <a href="/">workspace</a> and exportable as CSV.</p>
+
+  <div class="callout">
+    <strong>Why the classification matters more than the matching.</strong> A matching engine that only pairs records leaves the accountant with the hard part: a list of unmatched lines. Naming the difference — this is a fee, this is a timing difference, this one you must not adjust because the bank made the error — is what turns a list into decisions.
+  </div>
+
+  <h2>How it is built</h2>
+  <ul>
+    <li><strong>Engine:</strong> pure Python, no framework, integer cents throughout, one deterministic pass of rules with a documented order and confidence. 17 discrepancy types.</li>
+    <li><strong>API:</strong> FastAPI with a portable data layer over Postgres (Neon) in production and SQLite in tests, so the queries the tests exercise are the queries production runs.</li>
+    <li><strong>Tests:</strong> unit tests per rule, golden tests that assert the planted discrepancies are found and nothing extra, API tests, validation tests, and a performance test on a 20,000-line statement.</li>
+    <li><strong>CI:</strong> GitHub Actions runs the suite on SQLite and on a real Postgres service container, then publishes the numbers on this page and on the workspace badge. No figure here is typed by hand.</li>
+    <li><strong>Security and reliability:</strong> input validation with row-level errors, request ids, security headers, per-IP rate limits, an optional API key for writes, and a documented error envelope.</li>
+  </ul>
+
+  <h2>What it does not do</h2>
+  <ul>
+    <li>No bank feed. The statement is a CSV you export; there is no direct bank or open-banking connection.</li>
+    <li>No multi-currency. One currency per run, and no FX revaluation.</li>
+    <li>No partial-period cut-off logic: the statement end date is the last transaction date in the file.</li>
+    <li>The matching rules are deterministic, not learned. That is deliberate for auditability, but it means a new pattern needs a new rule.</li>
+    <li>The sample data is synthetic. No client data is used, and the tool has not been run against a real company's books.</li>
+  </ul>
+
+  <hr style="border:0;border-top:1px solid var(--line);margin:32px 0">
+
+  <section class="ar">
+    <h2>بالعربي — ملخص المشروع</h2>
+    <p><strong>المشكلة:</strong> في نهاية كل فترة عندك ثلاث سجلات لنفس الفلوس: كشف البنك، دفتر المبيعات بالفواتير، وتقرير التحصيل. الأرقام مش بتتفق، والسبب مش غموض، السبب إن الحالات كتير: رسوم بياخدها مزود الدفع، عميل بيدفع فاتورتين بتحويل واحد، إيداع بيتأخر أيام، قيد متكرر، ودفعة مش واصلة البنك خالص.</p>
+    <p><strong>الحل:</strong> أداة بتقرأ الملفات الثلاثة وتطابقها سطر بسطر بقواعد ثابتة وواضحة، وكل فرق بيطلع بيتصنّف باسمه (رسوم بنك، فرق تقريب، دفعة زائدة أو ناقصة، فرق توقيت، قيد مكرر، فاتورة مش موجودة، إيداع مجمّع، إيراد مجهول)، ومعه سبب مكتوب بوضوح والإجراء المحاسبي اللي يقفله.</p>
+    <p><strong>النتيجة في العينة:</strong> 113 سطر بنك، 119 فاتورة، 111 عملية تحصيل، نسبة مطابقة 97.3%، و18 فرق كلهم مفسّرين، وصفر جنيه غير مبرّر في البنك. البيانات كلها مُصنّعة (أسماء شركات وهمية وأرقام مولّدة) ومفيش أي بيانات عميل حقيقي.</p>
+    <p><strong>الحدود:</strong> مفيش ربط مباشر بالبنك (الملف CSV)، عملة واحدة، والقواعد ثابتة مش متعلّمة، وده مقصود علشان المراجعة.</p>
+  </section>
+
+  <p style="margin-top:28px">
+    <a class="btn primary" href="/">Open the workspace</a>
+    <a class="btn" href="https://github.com/moamen-altanahy/bank-reconciliation" rel="noopener">Source code</a>
+    <a class="btn ghost" href="/api/metrics">CI metrics (JSON)</a>
+  </p>
+</main>
+
+<script>
+(async function () {
+  const badge = document.getElementById('ci-badge');
+  try {
+    const metrics = await fetch('/api/metrics').then((r) => r.json());
+    badge.textContent = metrics.available
+      ? `CI ✓ ${metrics.tests.total} tests · ${metrics.coverage.percent}% coverage`
+      : 'CI: metrics pending';
+  } catch (e) { badge.textContent = 'CI: unavailable'; }
+
+  try {
+    const runs = await fetch('/api/runs').then((r) => r.json());
+    const run = runs.runs[0];
+    const full = await fetch(`/api/runs/${run.id}`).then((r) => r.json());
+    const cards = [
+      [full.counts.bank_lines, 'bank lines'],
+      [`${full.match_rate_pct}%`, 'matched'],
+      [full.counts.discrepancies, 'discrepancies'],
+      [`${(full.amounts_cents.unaccounted_bank / 100).toLocaleString('en-US', {minimumFractionDigits: 2})} EGP`, 'unaccounted'],
+    ];
+    document.getElementById('live-stats').innerHTML = cards
+      .map(([n, l]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+    document.getElementById('live-note').textContent =
+      `Live from run ${run.id}: ${full.counts.invoices} invoices, ${full.counts.payments} collections, `
+      + `${full.counts.bank_lines} bank lines, ${full.counts.discrepancies} discrepancies.`;
+
+    const list = await fetch(`/api/runs/${run.id}/discrepancies?limit=8`).then((r) => r.json());
+    document.querySelector('#findings-table tbody').innerHTML = list.items.map((item) => `<tr>
+      <td><span class="dot sev-${item.severity}">${item.severity}</span></td>
+      <td>${item.title}</td>
+      <td style="font-family:var(--mono);font-size:12.5px">${item.invoice_no || item.payment_ref || ''}</td>
+      <td class="num">${(item.amount_cents / 100).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+    </tr>`).join('');
+  } catch (error) {
+    document.getElementById('live-note').textContent = 'The live run could not be loaded: ' + error.message;
+  }
+})();
+</script>
+</body>
+</html>

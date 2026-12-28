@@ -1,0 +1,112 @@
+payment_ref,invoice_no,payer,paid_date,amount,fee,method
+PMT-50001,INV-1001,Nile Trading Co.,2026-09-11,10000.00,75.00,card
+PMT-50002,INV-1002,Delta Print Works,2026-09-09,17297.85,0.00,card
+PMT-50003,INV-1003,Cairo Hardware Supplies,2026-09-06,11198.45,0.00,instapay
+PMT-50004,INV-1004,Alexandria Textiles,2026-09-06,3514.00,0.00,bank_transfer
+PMT-50005,INV-1005,Giza Medical Supplies,2026-09-05,5978.55,0.00,bank_transfer
+PMT-50006,INV-1006,Mansoura Food Trading,2026-09-15,7294.25,0.00,card
+PMT-50007,INV-1007,Suez Logistics Group,2026-09-07,14565.65,0.00,instapay
+PMT-50008,INV-1008,Luxor Stone & Marble,2026-09-09,1234.56,0.00,bank_transfer
+PMT-50009,INV-1009,Tanta Paper Mills,2026-09-11,4654.70,0.00,bank_transfer
+PMT-50010,INV-1010,Aswan Cooling Systems,2026-09-19,17591.85,0.00,card
+PMT-50011,INV-1011,Port Said Marine Parts,2026-09-10,2332.40,0.00,instapay
+PMT-50012,INV-1012,Zagazig Packaging Co.,2026-09-10,14843.15,0.00,cheque
+PMT-50013,INV-1013,Nile Trading Co.,2026-09-11,15017.60,0.00,bank_transfer
+PMT-50014,INV-1014,Delta Print Works,2026-09-17,7484.70,0.00,card
+PMT-50015,INV-1015,Cairo Hardware Supplies,2026-09-22,3795.00,0.00,bank_transfer
+PMT-50016,INV-1015,Cairo Hardware Supplies,2026-09-26,3795.00,0.00,bank_transfer
+PMT-50017,INV-1016,Alexandria Textiles,2026-09-18,7188.75,0.00,cheque
+PMT-50018,INV-1017,Giza Medical Supplies,2026-09-15,18967.45,0.00,bank_transfer
+PMT-50019,INV-1018,Mansoura Food Trading,2026-09-17,7720.65,0.00,card
+PMT-50020,INV-1019,Suez Logistics Group,2026-09-17,11403.00,0.00,instapay
+PMT-50021,INV-1020,Luxor Stone & Marble,2026-09-16,10359.15,0.00,cheque
+PMT-50022,INV-1021,Tanta Paper Mills,2026-09-16,21465.15,0.00,bank_transfer
+PMT-50023,INV-1022,Aswan Cooling Systems,2026-09-19,784.00,0.00,bank_transfer
+PMT-50024,INV-1023,Port Said Marine Parts,2026-09-16,6398.30,0.00,instapay
+PMT-50025,INV-1024,Zagazig Packaging Co.,2026-09-20,17555.15,0.00,cheque
+PMT-50026,INV-1025,Nile Trading Co.,2026-09-24,4827.55,0.00,bank_transfer
+PMT-50027,INV-1026,Delta Print Works,2026-09-21,22314.50,0.00,card
+PMT-50028,INV-1027,Cairo Hardware Supplies,2026-09-29,11247.85,0.00,instapay
+PMT-50029,INV-1028,Alexandria Textiles,2026-09-23,6848.15,0.00,cheque
+PMT-50030,INV-1029,Giza Medical Supplies,2026-10-01,6000.00,0.00,bank_transfer
+PMT-50031,INV-1030,Mansoura Food Trading,2026-09-29,3118.70,0.00,card
+PMT-50032,INV-1031,Suez Logistics Group,2026-09-28,6945.15,0.00,instapay
+PMT-50033,INV-1032,Luxor Stone & Marble,2026-09-30,16704.65,0.00,cheque
+PMT-50034,INV-1033,Tanta Paper Mills,2026-09-26,23860.10,0.00,bank_transfer
+PMT-50035,INV-1034,Aswan Cooling Systems,2026-09-28,15057.20,0.00,card
+PMT-50036,INV-1035,Port Said Marine Parts,2026-09-23,22536.45,0.00,instapay
+PMT-50037,INV-1036,Zagazig Packaging Co.,2026-10-04,7800.00,0.00,bank_transfer
+PMT-50038,INV-1037,Nile Trading Co.,2026-09-29,7882.50,0.00,bank_transfer
+PMT-50039,INV-1038,Delta Print Works,2026-10-05,3739.70,0.00,card
+PMT-50040,INV-1039,Cairo Hardware Supplies,2026-09-26,1377.90,0.00,instapay
+PMT-50041,INV-1040,Alexandria Textiles,2026-10-02,6386.95,0.00,cheque
+PMT-50042,INV-1042,Mansoura Food Trading,2026-10-08,5726.10,0.00,card
+PMT-50043,INV-1043,Suez Logistics Group,2026-10-01,2787.00,0.00,bank_transfer
+PMT-50044,INV-1044,Luxor Stone & Marble,2026-10-07,1877.40,0.00,cheque
+PMT-50045,INV-1045,Tanta Paper Mills,2026-10-02,2987.85,0.00,bank_transfer
+PMT-50046,INV-1046,Aswan Cooling Systems,2026-10-02,2750.55,0.00,card
+PMT-50047,INV-1047,Port Said Marine Parts,2026-10-05,7757.45,0.00,instapay
+PMT-50048,INV-1048,Zagazig Packaging Co.,2026-10-08,10769.40,0.00,cheque
+PMT-50049,INV-1049,Nile Trading Co.,2026-10-03,11250.85,0.00,bank_transfer
+PMT-50050,INV-1050,Delta Print Works,2026-10-05,1405.00,0.00,bank_transfer
+PMT-50051,INV-1051,Cairo Hardware Supplies,2026-10-06,718.00,0.00,bank_transfer
+PMT-50052,INV-1052,Alexandria Textiles,2026-10-04,2736.00,0.00,bank_transfer
+PMT-50053,INV-1053,Giza Medical Supplies,2026-10-05,3593.45,0.00,bank_transfer
+PMT-50054,INV-1054,Mansoura Food Trading,2026-10-10,23000.20,0.00,card
+PMT-50055,INV-1055,Suez Logistics Group,2026-10-14,7439.70,0.00,instapay
+PMT-50056,INV-1056,Luxor Stone & Marble,2026-10-16,6086.30,0.00,cheque
+PMT-50057,INV-1058,Aswan Cooling Systems,2026-10-17,21495.90,0.00,card
+PMT-50058,INV-1059,Port Said Marine Parts,2026-10-16,20914.25,0.00,instapay
+PMT-50059,INV-1060,Zagazig Packaging Co.,2026-10-09,19622.20,0.00,cheque
+PMT-50060,INV-1061,Nile Trading Co.,2026-10-12,13912.35,0.00,bank_transfer
+PMT-50061,INV-1062,Delta Print Works,2026-10-21,14587.45,0.00,card
+PMT-50062,INV-1065,Giza Medical Supplies,2026-10-19,20183.60,0.00,bank_transfer
+PMT-50063,INV-1066,Mansoura Food Trading,2026-10-14,11685.80,0.00,card
+PMT-50064,INV-1067,Suez Logistics Group,2026-10-24,9675.55,0.00,instapay
+PMT-50065,INV-1068,Luxor Stone & Marble,2026-10-18,12737.80,0.00,cheque
+PMT-50066,INV-1070,Aswan Cooling Systems,2026-10-16,18763.85,0.00,card
+PMT-50067,INV-9901,Port Said Marine Parts,2026-10-21,2878.00,0.00,bank_transfer
+PMT-50068,INV-1072,Zagazig Packaging Co.,2026-10-16,10799.40,0.00,cheque
+PMT-50069,INV-1073,Nile Trading Co.,2026-10-17,18738.15,0.00,bank_transfer
+PMT-50070,INV-1074,Delta Print Works,2026-10-28,3980.40,0.00,card
+PMT-50071,INV-1075,Cairo Hardware Supplies,2026-10-25,10618.55,0.00,instapay
+PMT-50072,INV-1076,Alexandria Textiles,2026-10-19,16559.45,0.00,cheque
+PMT-50073,INV-1077,Giza Medical Supplies,2026-10-27,21377.65,0.00,bank_transfer
+PMT-50074,INV-1079,Suez Logistics Group,2026-10-22,3218.30,0.00,instapay
+PMT-50075,INV-1080,Luxor Stone & Marble,2026-10-27,24596.05,0.00,cheque
+PMT-50076,INV-1081,Tanta Paper Mills,2026-10-24,11051.55,0.00,bank_transfer
+PMT-50077,INV-1082,Aswan Cooling Systems,2026-10-27,20600.80,0.00,card
+PMT-50078,INV-1083,Port Said Marine Parts,2026-11-03,10326.80,0.00,instapay
+PMT-50079,INV-1084,Zagazig Packaging Co.,2026-10-26,24951.30,0.00,cheque
+PMT-50080,INV-1085,Nile Trading Co.,2026-10-25,21125.50,0.00,bank_transfer
+PMT-50081,INV-1086,Delta Print Works,2026-10-31,19797.10,0.00,card
+PMT-50082,INV-1087,Cairo Hardware Supplies,2026-11-03,4144.60,0.00,instapay
+PMT-50083,INV-1088,Alexandria Textiles,2026-10-31,20726.80,0.00,cheque
+PMT-50084,INV-1089,Giza Medical Supplies,2026-10-27,9169.10,0.00,bank_transfer
+PMT-50085,INV-1090,Mansoura Food Trading,2026-10-30,1887.65,0.00,card
+PMT-50086,INV-1091,Suez Logistics Group,2026-11-01,22377.75,0.00,instapay
+PMT-50087,INV-1093,Tanta Paper Mills,2026-10-29,20594.55,0.00,bank_transfer
+PMT-50088,INV-1094,Aswan Cooling Systems,2026-11-01,10027.25,0.00,card
+PMT-50089,INV-1095,Port Said Marine Parts,2026-11-08,20555.10,0.00,instapay
+PMT-50090,INV-1096,Zagazig Packaging Co.,2026-11-10,17119.55,0.00,cheque
+PMT-50091,INV-1097,Nile Trading Co.,2026-11-03,3908.80,0.00,bank_transfer
+PMT-50092,INV-1098,Delta Print Works,2026-11-03,24386.10,0.00,card
+PMT-50093,INV-1099,Cairo Hardware Supplies,2026-11-08,10635.90,0.00,instapay
+PMT-50094,INV-1100,Alexandria Textiles,2026-11-04,5494.55,0.00,cheque
+PMT-50095,INV-1101,Giza Medical Supplies,2026-11-04,21909.00,0.00,bank_transfer
+PMT-50096,INV-1102,Mansoura Food Trading,2026-11-12,24716.20,0.00,card
+PMT-50097,INV-1103,Suez Logistics Group,2026-11-05,17481.70,0.00,instapay
+PMT-50098,INV-1104,Luxor Stone & Marble,2026-11-11,3674.25,0.00,cheque
+PMT-50099,INV-1105,Tanta Paper Mills,2026-11-09,3499.25,0.00,bank_transfer
+PMT-50100,INV-1106,Aswan Cooling Systems,2026-11-17,23846.25,0.00,card
+PMT-50101,INV-1107,Port Said Marine Parts,2026-11-06,8933.00,0.00,instapay
+PMT-50102,INV-1108,Zagazig Packaging Co.,2026-11-09,4967.05,0.00,cheque
+PMT-50103,INV-1109,Nile Trading Co.,2026-11-15,17417.60,0.00,bank_transfer
+PMT-50104,INV-1110,Delta Print Works,2026-11-14,16438.45,0.00,card
+PMT-50105,INV-1111,Cairo Hardware Supplies,2026-11-11,8737.00,0.00,instapay
+PMT-50106,INV-1112,Alexandria Textiles,2026-11-10,5748.35,0.00,cheque
+PMT-50107,INV-1113,Giza Medical Supplies,2026-11-13,20134.20,0.00,bank_transfer
+PMT-50108,INV-1114,Mansoura Food Trading,2026-11-18,21413.15,0.00,card
+PMT-50109,INV-1115,Suez Logistics Group,2026-11-14,15877.05,0.00,instapay
+PMT-50110,INV-1116,Luxor Stone & Marble,2026-11-12,6154.65,0.00,cheque
+PMT-50111,INV-1118,Aswan Cooling Systems,2026-11-17,3033.10,0.00,card

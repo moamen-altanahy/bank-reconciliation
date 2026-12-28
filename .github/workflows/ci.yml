@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests (SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Test
+        run: |
+          pytest -q --cov=app --cov-report=json:coverage.json --cov-report=term \
+            --junitxml=report.xml
+      - name: Build CI metrics
+        run: python scripts/ci_metrics.py
+      - name: Show metrics
+        run: cat metrics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metrics
+          path: metrics.json
+
+  test-postgres:
+    name: tests (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mizan
+          POSTGRES_PASSWORD: mizan
+          POSTGRES_DB: mizan
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://mizan:mizan@localhost:5432/mizan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Test against Postgres
+        run: pytest -q tests/test_postgres.py tests/test_api.py tests/test_engine_matching.py
+
+  publish-metrics:
+    name: publish CI metrics
+    needs: [test, test-postgres]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: metrics
+      - name: Commit metrics.json if it changed
+        run: |
+          git config user.name "mizan-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add metrics.json
+          if git diff --cached --quiet; then
+            echo "metrics unchanged"
+          else
+            git commit -m "ci: publish metrics for ${GITHUB_SHA::7} [skip ci]"
+            git push
+          fi

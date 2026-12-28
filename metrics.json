@@ -1,0 +1,138 @@
+{
+  "available": true,
+  "generated_at": "2026-12-28T16:22:23+00:00",
+  "ci": {
+    "provider": "github-actions",
+    "run_id": "local",
+    "run_number": "0",
+    "commit": "local",
+    "ref": "main",
+    "workflow": "CI",
+    "url": "https://github.com/moamen-altanahy/bank-reconciliation/actions/runs/local"
+  },
+  "tests": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 0.0
+  },
+  "coverage": {
+    "percent": 0.0,
+    "lines": 0,
+    "covered": 0
+  },
+  "reconciliation": {
+    "seconds": 0.001,
+    "bank_lines": 113,
+    "invoices": 119,
+    "payments": 111,
+    "matches": 114,
+    "three_way_matches": 108,
+    "match_rate_pct": 97.3,
+    "discrepancies": 18,
+    "open_discrepancy_cents": 4095200,
+    "unaccounted_cents": 0,
+    "by_type": [
+      {
+        "type": "missing_payment",
+        "severity": "medium",
+        "count": 4,
+        "amount_cents": 1910600
+      },
+      {
+        "type": "bank_fee",
+        "severity": "low",
+        "count": 1,
+        "amount_cents": 7500
+      },
+      {
+        "type": "batched_deposit",
+        "severity": "info",
+        "count": 1,
+        "amount_cents": 485900
+      },
+      {
+        "type": "duplicate_bank_entry",
+        "severity": "medium",
+        "count": 1,
+        "amount_cents": 351400
+      },
+      {
+        "type": "duplicate_payment",
+        "severity": "high",
+        "count": 1,
+        "amount_cents": 379500
+      },
+      {
+        "type": "invoice_not_found",
+        "severity": "high",
+        "count": 1,
+        "amount_cents": 287800
+      },
+      {
+        "type": "multi_invoice_receipt",
+        "severity": "info",
+        "count": 1,
+        "amount_cents": 500000
+      },
+      {
+        "type": "overpayment",
+        "severity": "medium",
+        "count": 1,
+        "amount_cents": 150000
+      },
+      {
+        "type": "payment_not_on_statement",
+        "severity": "high",
+        "count": 1,
+        "amount_cents": 78400
+      },
+      {
+        "type": "reference_missing",
+        "severity": "low",
+        "count": 1,
+        "amount_cents": 230400
+      },
+      {
+        "type": "rounding",
+        "severity": "low",
+        "count": 1,
+        "amount_cents": 4
+      },
+      {
+        "type": "timing_difference",
+        "severity": "low",
+        "count": 1,
+        "amount_cents": 278700
+      },
+      {
+        "type": "underpayment",
+        "severity": "medium",
+        "count": 1,
+        "amount_cents": 200000
+      },
+      {
+        "type": "unidentified_receipt",
+        "severity": "high",
+        "count": 1,
+        "amount_cents": 735000
+      },
+      {
+        "type": "unrecorded_bank_charge",
+        "severity": "medium",
+        "count": 1,
+        "amount_cents": 2500
+      }
+    ]
+  },
+  "performance": {
+    "rows_processed": 60000,
+    "statement_lines": 20000,
+    "seconds": 0.491,
+    "match_rate_pct": 100.0
+  },
+  "runtime": {
+    "python": "3.10.12"
+  }
+}
