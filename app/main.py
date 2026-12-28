@@ -98,6 +98,18 @@ async def platform_middleware(request: Request, call_next):
     response.headers["referrer-policy"] = "strict-origin-when-cross-origin"
     response.headers["x-frame-options"] = "DENY"
     response.headers["permissions-policy"] = "geolocation=(), microphone=(), camera=()"
+    # One JSON line per request: the request id ties it to the response header,
+    # and the status and duration make the log usable as an access log.
+    print(json.dumps({
+        "level": "error" if response.status_code >= 500 else "info",
+        "event": "request",
+        "request_id": request_id,
+        "method": request.method,
+        "path": request.url.path,
+        "status": response.status_code,
+        "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+        "client": client,
+    }, separators=(",", ":")), flush=True)
     response.headers["content-security-policy"] = (
         "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
         "script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"
@@ -174,9 +186,20 @@ def _writes_locked() -> bool:
 
 
 @app.get("/api/health")
-def health() -> dict:
-    return {"status": "ok", "time": date.today().isoformat(),
-            "writes_locked": _writes_locked()}
+def health() -> Response:
+    """Liveness plus a real database check, so an uptime probe means something."""
+    checks = {"database": "ok"}
+    code = 200
+    try:
+        get_db().query_one("SELECT 1 AS ok")
+    except Exception:
+        checks["database"] = "error"
+        code = 503
+    body = {"status": "ok" if code == 200 else "error",
+            "time": date.today().isoformat(),
+            "writes_locked": _writes_locked(),
+            "checks": checks}
+    return JSONResponse(body, status_code=code)
 
 
 @app.get("/status.json", include_in_schema=False)

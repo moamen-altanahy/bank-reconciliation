@@ -1,5 +1,6 @@
 import csv
 import io
+import json
 
 from app.sample import build_dataset, to_csv_rows
 
@@ -156,6 +157,25 @@ def test_write_key_is_enforced_when_configured(client, monkeypatch):
     assert client.post("/api/runs").status_code == 401
     created = client.post("/api/runs", headers={"x-api-key": "secret-key"})
     assert created.status_code == 201
+
+
+def test_health_checks_the_database(client):
+    body = client.get("/api/health").json()
+    assert body["status"] == "ok"
+    assert body["checks"]["database"] == "ok"
+
+
+def test_every_request_writes_one_json_log_line(client, capsys):
+    capsys.readouterr()
+    response = client.get("/api/health")
+    lines = [line for line in capsys.readouterr().out.splitlines() if line.startswith("{")]
+    assert lines, "no JSON log line was written"
+    entry = json.loads(lines[-1])
+    assert entry["event"] == "request"
+    assert entry["status"] == 200
+    assert entry["path"] == "/api/health"
+    assert entry["request_id"] == response.headers["x-request-id"]
+    assert entry["duration_ms"] >= 0
 
 
 def test_preview_reconciles_the_sample_without_touching_the_shared_run_list(client):
