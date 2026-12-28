@@ -168,6 +168,28 @@ def health() -> dict:
     return {"status": "ok", "time": date.today().isoformat()}
 
 
+@app.get("/status.json", include_in_schema=False)
+def status_file() -> dict:
+    """The shape the portfolio site reads: tests, coverage, load, ci run."""
+    path = ROOT / "metrics.json"
+    if not path.exists():
+        return {"available": False}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "available": True,
+        "generated_at": data.get("generated_at"),
+        "ci": {"runId": data.get("ci", {}).get("run_id"),
+               "commit": data.get("ci", {}).get("commit"),
+               "url": data.get("ci", {}).get("url")},
+        "tests": {"total": data.get("tests", {}).get("total"),
+                  "passed": data.get("tests", {}).get("passed")},
+        "coverage": {"lines": data.get("coverage", {}).get("percent")},
+        "load": data.get("load", {}),
+        "reconciliation": data.get("reconciliation", {}),
+        "performance": data.get("performance", {}),
+    }
+
+
 @app.get("/api/metrics")
 def metrics() -> dict:
     """Numbers produced by CI, never typed by hand."""

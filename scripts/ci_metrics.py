@@ -94,6 +94,35 @@ def measure_performance(rows: int = 20_000) -> dict:
             "match_rate_pct": result.summary["match_rate_pct"]}
 
 
+def measure_api_latency(count: int = 40) -> dict:
+    """p95 of the discrepancies endpoint, measured in process (no network)."""
+    import os
+    import tempfile
+
+    os.environ.pop("DATABASE_URL", None)
+    os.environ["SQLITE_PATH"] = tempfile.mktemp(suffix=".db")
+    import app.db as db_module
+    from fastapi.testclient import TestClient
+
+    db_module.reset_db(os.environ["SQLITE_PATH"] and f"sqlite:///{os.environ['SQLITE_PATH']}")
+    import app.main as main_module
+
+    main_module._bootstrapped = False
+    client = TestClient(main_module.app)
+    client.get("/api/runs")  # warm the sample run and the connection
+    samples, errors = [], 0
+    for _ in range(count):
+        started = time.perf_counter()
+        response = client.get("/api/runs/run-sample-2026-q3/discrepancies?limit=50")
+        samples.append((time.perf_counter() - started) * 1000)
+        if response.status_code != 200:
+            errors += 1
+    samples.sort()
+    p95 = samples[max(0, int(len(samples) * 0.95) - 1)]
+    return {"p95Ms": round(p95, 2), "requests": count, "errors": errors,
+            "scope": "in-process API calls, no network"}
+
+
 def main() -> None:
     run_id = os.environ.get("GITHUB_RUN_ID", "local")
     repository = os.environ.get("GITHUB_REPOSITORY", "moamen-altanahy/bank-reconciliation")
@@ -113,6 +142,7 @@ def main() -> None:
         "coverage": read_coverage(ROOT / "coverage.json"),
         "reconciliation": measure_reconciliation(),
         "performance": measure_performance(),
+        "load": measure_api_latency(),
         "runtime": {"python": sys.version.split()[0]},
     }
     (ROOT / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
