@@ -1,0 +1,4 @@
+screenshots/01-workspace.png	Mizan: three sources, one answer
+screenshots/02-discrepancies.png	Every difference classified with a plain reason
+screenshots/03-drilldown.png	Drill-down: the three records side by side
+screenshots/04-case-study.png	The case study: what it found, and where it stops
