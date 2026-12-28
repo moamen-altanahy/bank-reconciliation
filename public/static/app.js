@@ -243,7 +243,7 @@ async function openDrawer(id) {
     ['fee', money(detail.fee_cents, true)],
   ] : null;
 
-  inner.append(
+  const nodes = [
     el('div', { class: 'drawer-head' },
       el('div', {},
         el('h2', { id: 'drawer-title' }, detail.title),
@@ -301,7 +301,8 @@ async function openDrawer(id) {
         el('input', { type: 'text', id: 'resolve-note', placeholder: 'What did you do? (optional)', maxlength: '500', value: detail.resolution_note || '' }),
         el('button', { class: 'btn primary small', onclick: () => resolve(detail.id) }, 'Save'))),
     detail.resolved_at ? el('p', { class: 'hint' }, `Last updated ${detail.resolved_at}`) : null,
-  );
+  ];
+  inner.append(...nodes.filter(Boolean));
 
   $('#drawer').hidden = false;
   $('#scrim').hidden = false;
