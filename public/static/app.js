@@ -133,7 +133,7 @@ function renderSummary() {
   );
 
   $('#sample-note').textContent = run.source === 'sample'
-    ? `Showing “${run.label}”: 119 invented invoices, 111 collections and 113 bank lines with 15 planted problems. Nothing here is client data.`
+    ? `Showing “${run.label}”: 119 invented invoices, 111 collections and 113 bank lines with 14 planted problems. Nothing here is client data.`
     : `Showing “${run.label}”, uploaded ${run.created_at.slice(0, 10)}: ${counts.invoices} invoices, ${counts.payments} payments, ${counts.bank_lines} bank lines.`;
 
   const table = $('#recon-table');
