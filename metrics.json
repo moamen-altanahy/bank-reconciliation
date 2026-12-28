@@ -1,21 +1,21 @@
 {
   "available": true,
-  "generated_at": "2026-12-28T16:30:22+00:00",
+  "generated_at": "2026-12-28T16:32:26+00:00",
   "ci": {
     "provider": "github-actions",
-    "run_id": "52337252724",
-    "run_number": "4",
-    "commit": "0c00de8bd15a0c4030cf1a6cf0dd6c4309057f42",
+    "run_id": "52337628517",
+    "run_number": "5",
+    "commit": "f398944cd70c6be900bbc134bcd8c55e837e600b",
     "ref": "main",
     "workflow": "CI",
-    "url": "https://github.com/moamen-altanahy/bank-reconciliation/actions/runs/52337252724"
+    "url": "https://github.com/moamen-altanahy/bank-reconciliation/actions/runs/52337628517"
   },
   "tests": {
     "total": 90,
     "passed": 88,
     "failed": 0,
     "skipped": 2,
-    "duration_seconds": 3.24
+    "duration_seconds": 4.7
   },
   "coverage": {
     "percent": 93.3,
@@ -23,7 +23,7 @@
     "covered": 1033
   },
   "reconciliation": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "bank_lines": 113,
     "invoices": 119,
     "payments": 111,
@@ -129,7 +129,7 @@
   "performance": {
     "rows_processed": 60000,
     "statement_lines": 20000,
-    "seconds": 0.428,
+    "seconds": 0.656,
     "match_rate_pct": 100.0
   },
   "runtime": {
