@@ -150,11 +150,18 @@ def main() -> None:
     # The portfolio site reads a status file in its own shape, from a URL that
     # allows cross-origin reads. Keep both files coming from the same run.
     status = {
+        "app": "bank-reconciliation",
         "available": True,
-        "generated_at": metrics["generated_at"],
-        "ci": {"runId": metrics["ci"]["run_id"], "commit": metrics["ci"]["commit"],
-               "url": metrics["ci"]["url"]},
-        "tests": {"total": metrics["tests"]["total"], "passed": metrics["tests"]["passed"]},
+        "generatedAt": metrics["generated_at"],
+        "commit": metrics["ci"]["commit"],
+        "runId": metrics["ci"]["run_id"],
+        "runUrl": metrics["ci"]["url"],
+        "liveUrl": "https://mizan-recon.vercel.app",
+        "tests": {
+            "total": metrics["tests"]["total"],
+            "passed": metrics["tests"]["passed"],
+            "failed": max(0, metrics["tests"]["total"] - metrics["tests"]["passed"]),
+        },
         "coverage": {"lines": metrics["coverage"]["percent"]},
         "load": metrics["load"],
         "reconciliation": metrics["reconciliation"],
