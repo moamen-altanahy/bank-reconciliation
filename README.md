@@ -8,10 +8,10 @@ It is not a matching demo that stops at "these two rows look similar". Every
 difference is classified into one of 17 types, explained in plain English, and
 given the accounting action that closes it.
 
-- **Live app:** _link added after deploy_
+- **Live app:** https://mizan-reconciliation.vercel.app
 - **Case study:** `/case-study` on the live app
 - **API docs:** `/docs` (OpenAPI)
-- **CI metrics:** `/api/metrics` — every number published from the pipeline
+- **CI metrics:** https://mizan-reconciliation.vercel.app/api/metrics — every number published from the pipeline
 
 ## What it does
 

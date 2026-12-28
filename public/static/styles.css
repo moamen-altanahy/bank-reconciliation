@@ -120,7 +120,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
 .mini-table tr.total td { font-weight: 650; }
 .mini-table td.neg { color: var(--high); }
 
-.type-list { display: grid; gap: 7px; max-height: 260px; overflow: auto; }
+.type-list { display: grid; gap: 7px; max-height: 340px; overflow: auto; padding-right: 4px; }
 .type-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; font-size: 13.5px; }
 .type-row .bar { height: 6px; border-radius: 3px; background: var(--brand); opacity: .75; }
 .type-row .name { color: var(--ink-soft); }
