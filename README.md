@@ -89,7 +89,8 @@ The suite covers:
 - CSV ingestion: column aliases, date and amount parsing, duplicate detection,
   oversized files, row-level error reporting
 - the HTTP API: filters, paging, drill-down, resolution, error envelopes,
-  security headers, the optional write key
+  security headers, the optional write key, and a preview endpoint that lets a visitor
+  run the sample without writing to the shared database
 - the database layer on SQLite, and the same run on PostgreSQL 16 in CI
 - performance: a 20,000-line statement reconciles in about half a second
 

@@ -22,7 +22,13 @@ sample reconciliation, and a 60,000-record performance run.
 
 `GET /api/runs?limit=20` → recent runs with their counts and match rate.
 
-`POST /api/runs` → re-run the bundled sample. Returns the new run.
+`POST /api/runs` → re-run the bundled sample into the shared database. Returns the new run. Needs the write key when one is configured.
+
+`POST /api/runs/preview` → reconcile the bundled sample in a throwaway database and
+return it as run id `sample-preview`. Nothing is written to the shared database, so
+this is the one write-shaped call the public copy leaves open: it is what the demo's
+Run reconciliation button uses. Decisions recorded on a preview last only as long as
+that preview, and every read endpoint serves `sample-preview` like any other run.
 
 `POST /api/runs/upload` (multipart) → `bank`, `ledger`, `payments` files plus an
 optional `label`. Returns the new run, or 422 with row-level errors.
@@ -81,7 +87,8 @@ recommended action, resolution note.
 
 ## Write protection
 
-Set `RECON_WRITE_KEY` in the environment and every write (`POST`) requires a
+Set `RECON_WRITE_KEY` in the environment and every write (`POST`) other than
+`/api/runs/preview` requires a
 matching `X-API-Key` header. Unset (the default for the public demo), writes are
 open and rate limited to 60 per hour per IP; reads are limited to 300 per minute.
 

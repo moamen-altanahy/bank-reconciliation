@@ -19,8 +19,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import service
-from .db import get_db
+from . import preview, service
+from .db import Database, get_db
 from .ingest import IngestError, parse_all
 from .sample import build_dataset
 
@@ -129,8 +129,13 @@ def _require_write_key(provided: str | None) -> None:
         raise HTTPException(status_code=401, detail="A valid X-API-Key header is required to change data.")
 
 
+def _db_for(run_id: str) -> Database:
+    """Reads for the preview id go to the throwaway preview database."""
+    return preview.preview_db() if run_id == preview.PREVIEW_RUN_ID else get_db()
+
+
 def _run_or_404(run_id: str) -> dict:
-    run = service.get_run(get_db(), run_id)
+    run = service.get_run(_db_for(run_id), run_id)
     if not run:
         raise HTTPException(status_code=404, detail=f"Run {run_id} not found.")
     return run
@@ -224,6 +229,18 @@ def create_sample_run(request: Request, label: str | None = None,
     return service.get_run(get_db(), run_id)
 
 
+@app.post("/api/runs/preview", status_code=201)
+def create_preview_run() -> dict:
+    """Reconcile the seeded sample in a throwaway database.
+
+    The public demo stays interactive without an open write path: this endpoint
+    writes nothing to the shared database, and a decision recorded on a preview
+    run lasts only as long as that preview.
+    """
+    db = preview.reset_preview()
+    return service.get_run(db, preview.PREVIEW_RUN_ID)
+
+
 @app.post("/api/runs/upload", status_code=201)
 async def create_uploaded_run(
     bank: UploadFile = File(...),
@@ -251,14 +268,14 @@ def list_discrepancies(run_id: str, type: str | None = None, severity: str | Non
                        status: str | None = None, q: str | None = None,
                        limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)) -> dict:
     _run_or_404(run_id)
-    return service.list_discrepancies(get_db(), run_id, type_=type, severity=severity,
+    return service.list_discrepancies(_db_for(run_id), run_id, type_=type, severity=severity,
                                       status=status, query=q, limit=limit, offset=offset)
 
 
 @app.get("/api/runs/{run_id}/discrepancies/{disc_id}")
 def get_discrepancy(run_id: str, disc_id: str) -> dict:
     _run_or_404(run_id)
-    detail = service.get_discrepancy(get_db(), run_id, disc_id)
+    detail = service.get_discrepancy(_db_for(run_id), run_id, disc_id)
     if not detail:
         raise HTTPException(status_code=404, detail=f"Discrepancy {disc_id} not found in this run.")
     return detail
@@ -274,7 +291,7 @@ def resolve(run_id: str, disc_id: str, body: Resolution,
             x_api_key: str | None = Header(default=None)) -> dict:
     _require_write_key(x_api_key)
     _run_or_404(run_id)
-    updated = service.resolve_discrepancy(get_db(), run_id, disc_id, body.status, body.note)
+    updated = service.resolve_discrepancy(_db_for(run_id), run_id, disc_id, body.status, body.note)
     if not updated:
         raise HTTPException(status_code=404, detail=f"Discrepancy {disc_id} not found in this run.")
     return updated
@@ -283,7 +300,7 @@ def resolve(run_id: str, disc_id: str, body: Resolution,
 @app.get("/api/runs/{run_id}/matches")
 def list_matches(run_id: str, limit: int = Query(100, ge=1, le=500)) -> dict:
     _run_or_404(run_id)
-    rows = service.list_matches(get_db(), run_id, limit)
+    rows = service.list_matches(_db_for(run_id), run_id, limit)
     return {"count": len(rows), "matches": rows}
 
 
@@ -291,7 +308,7 @@ def list_matches(run_id: str, limit: int = Query(100, ge=1, le=500)) -> dict:
 def list_sources(run_id: str, kind: str, limit: int = Query(100, ge=1, le=500)) -> dict:
     _run_or_404(run_id)
     try:
-        rows = service.list_source_rows(get_db(), run_id, kind, limit)
+        rows = service.list_source_rows(_db_for(run_id), run_id, kind, limit)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"kind": kind, "count": len(rows), "rows": rows}
@@ -300,6 +317,6 @@ def list_sources(run_id: str, kind: str, limit: int = Query(100, ge=1, le=500)) 
 @app.get("/api/runs/{run_id}/export.csv", response_class=PlainTextResponse)
 def export_csv(run_id: str) -> PlainTextResponse:
     _run_or_404(run_id)
-    body = service.export_csv(get_db(), run_id)
+    body = service.export_csv(_db_for(run_id), run_id)
     return PlainTextResponse(body, media_type="text/csv",
                              headers={"content-disposition": f'attachment; filename="{run_id}-discrepancies.csv"'})

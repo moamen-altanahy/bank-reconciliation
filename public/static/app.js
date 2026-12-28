@@ -93,6 +93,9 @@ async function loadRuns(preferredId) {
     const option = el('option', { value: run.id }, `${run.label} · ${run.statement_end || ''}`);
     select.append(option);
   }
+  if (preferredId && !data.runs.some((run) => run.id === preferredId)) {
+    select.append(el('option', { value: preferredId }, 'Preview of the seeded sample - nothing written'));
+  }
   const target = preferredId || (data.runs[0] && data.runs[0].id);
   if (target) {
     select.value = target;
@@ -415,22 +418,16 @@ async function applyWriteLock() {
   let health;
   try { health = await api('/api/health'); } catch (error) { return; }
   if (!health || !health.writes_locked) return;
-  const run = $('#new-run');
-  if (run) {
-    run.disabled = true;
-    run.textContent = 'Read-only demo';
-    run.title = 'This public copy is read-only. The run you see is the seeded sample.';
-  }
   const upload = $('#open-upload');
   if (upload) {
     upload.disabled = true;
     upload.title = 'Uploads need an API key, so this public copy does not accept them.';
   }
-  const host = run && run.parentElement;
+  const host = upload && upload.parentElement;
   if (host) {
     const note = el('p', { class: 'read-only-note' },
-      'This public copy is read-only: the run you see is the seeded sample. Re-running and uploading need an API key, which is what keeps the write endpoints from being filled by bots.');
-    host.insertBefore(note, run.nextSibling);
+      'Run reconciliation works here: it reconciles the seeded sample in a preview and writes nothing to the shared database. Uploading your own files needs an API key, which is what keeps the write endpoints from being filled by bots.');
+    host.insertBefore(note, upload.nextSibling);
   }
 }
 
@@ -440,7 +437,7 @@ function wire() {
   $('#new-run').addEventListener('click', async (event) => {
     event.target.disabled = true;
     try {
-      const run = await api('/api/runs', { method: 'POST' });
+      const run = await api('/api/runs/preview', { method: 'POST' });
       await loadRuns(run.run_id);
     } finally {
       event.target.disabled = false;

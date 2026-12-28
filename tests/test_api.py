@@ -158,6 +158,29 @@ def test_write_key_is_enforced_when_configured(client, monkeypatch):
     assert created.status_code == 201
 
 
+def test_preview_reconciles_the_sample_without_touching_the_shared_run_list(client):
+    before = client.get("/api/runs").json()["count"]
+    created = client.post("/api/runs/preview")
+    assert created.status_code == 201
+    body = created.json()
+    assert body["run_id"] == "sample-preview"
+    assert body["counts"]["discrepancies"] > 0
+    assert body["counts"]["unmatched_bank_lines"] == 0
+    assert body["counts"]["bank_lines"] == 113
+    # nothing was added to the shared run list
+    assert client.get("/api/runs").json()["count"] == before
+    listed = client.get("/api/runs/sample-preview/discrepancies").json()
+    assert listed["total"] == body["counts"]["discrepancies"]
+    detail = client.get("/api/runs/sample-preview/discrepancies/" + listed["items"][0]["id"])
+    assert detail.status_code == 200
+
+
+def test_preview_is_anonymous_while_writes_need_the_key(client, monkeypatch):
+    monkeypatch.setenv("RECON_WRITE_KEY", "secret-key")
+    assert client.post("/api/runs").status_code == 401
+    assert client.post("/api/runs/preview").status_code == 201
+
+
 def test_health_reports_whether_writes_are_locked(client, monkeypatch):
     assert client.get("/api/health").json()["writes_locked"] is False
     monkeypatch.setenv("RECON_WRITE_KEY", "secret-key")
