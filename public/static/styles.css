@@ -227,6 +227,15 @@ main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
 .upload-errors { background: var(--high-soft); color: var(--high); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
 .upload-errors ul { margin: 6px 0 0; padding-left: 18px; }
 
+@media (max-width: 720px) {
+  .topbar { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
+  .brand { flex: 1 1 auto; }
+  .topbar-right { width: 100%; margin-left: 0; flex-wrap: wrap; gap: 8px; }
+  .ci-badge { display: none; }
+  #run-select { flex: 1 1 60%; min-width: 0; }
+  .topbar-right .btn.primary { flex: 0 0 auto; }
+}
+
 @media (max-width: 980px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split { grid-template-columns: 1fr; }
