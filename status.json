@@ -1,10 +1,10 @@
 {
   "app": "bank-reconciliation",
   "available": true,
-  "generatedAt": "2026-12-29T18:49:09+00:00",
-  "commit": "bd4ea1f8c919b42c76feb44155380bf421dd83da",
-  "runId": "52589591609",
-  "runUrl": "https://github.com/moamen-altanahy/bank-reconciliation/actions/runs/52589591609",
+  "generatedAt": "2026-12-29T18:52:42+00:00",
+  "commit": "fa0eacd4400273cb2d454bf10302ca672b184a90",
+  "runId": "52590215139",
+  "runUrl": "https://github.com/moamen-altanahy/bank-reconciliation/actions/runs/52590215139",
   "liveUrl": "https://mizan-recon.vercel.app",
   "tests": {
     "total": 95,
@@ -15,7 +15,7 @@
     "lines": 92.3
   },
   "load": {
-    "p95Ms": 3.54,
+    "p95Ms": 3.79,
     "requests": 40,
     "errors": 0,
     "scope": "in-process API calls, no network"
@@ -127,7 +127,7 @@
   "performance": {
     "rows_processed": 60000,
     "statement_lines": 20000,
-    "seconds": 0.445,
+    "seconds": 0.604,
     "match_rate_pct": 100.0
   }
 }
