@@ -21,20 +21,32 @@ from app.sample import build_dataset  # noqa: E402
 
 
 def read_junit(path: Path) -> dict:
+    """Count outcomes from the test cases themselves.
+
+    The suite attributes are not trustworthy on their own: a suite can report
+    `errors` that pytest never counted as failures, and adding those to the
+    failed total makes a clean run look broken. Each <testcase> carries its own
+    outcome, so that is what gets counted, and errors stay a separate number.
+    """
     if not path.exists():
-        return {"total": 0, "passed": 0, "failed": 0, "skipped": 0, "duration_seconds": 0.0}
+        return {"total": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0,
+                "duration_seconds": 0.0}
     tree = ET.parse(path)
-    suites = [tree.getroot()] if tree.getroot().tag == "testsuite" else list(tree.getroot())
-    total = passed = failed = skipped = 0
+    total = passed = failed = skipped = errors = 0
     duration = 0.0
-    for suite in suites:
-        total += int(suite.get("tests", 0))
-        failed += int(suite.get("failures", 0)) + int(suite.get("errors", 0))
-        skipped += int(suite.get("skipped", 0))
-        duration += float(suite.get("time", 0) or 0)
-    passed = total - failed - skipped
+    for case in tree.iter("testcase"):
+        total += 1
+        duration += float(case.get("time", 0) or 0)
+        if case.find("failure") is not None:
+            failed += 1
+        elif case.find("error") is not None:
+            errors += 1
+        elif case.find("skipped") is not None:
+            skipped += 1
+        else:
+            passed += 1
     return {"total": total, "passed": passed, "failed": failed, "skipped": skipped,
-            "duration_seconds": round(duration, 2)}
+            "errors": errors, "duration_seconds": round(duration, 2)}
 
 
 def read_coverage(path: Path) -> dict:
@@ -160,7 +172,9 @@ def main() -> None:
         "tests": {
             "total": metrics["tests"]["total"],
             "passed": metrics["tests"]["passed"],
-            "failed": max(0, metrics["tests"]["total"] - metrics["tests"]["passed"]),
+            "failed": metrics["tests"]["failed"],
+            "skipped": metrics["tests"]["skipped"],
+            "errors": metrics["tests"].get("errors", 0),
         },
         "coverage": {"lines": metrics["coverage"]["percent"]},
         "load": metrics["load"],
