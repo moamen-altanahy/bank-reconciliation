@@ -7,6 +7,7 @@ psycopg2, so the queries the tests exercise are the queries production runs.
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -103,12 +104,24 @@ class Database:
         self.kind = "postgres" if self.url.startswith(("postgres://", "postgresql://")) else "sqlite"
 
     # -- connections ---------------------------------------------------
+    @staticmethod
+    def schema() -> str:
+        """Optional schema, so a second environment can share a cluster safely."""
+        name = os.environ.get("RECON_SCHEMA", "").strip()
+        return name if re.fullmatch(r"[a-z_][a-z0-9_]{0,40}", name or "") else ""
+
     @contextmanager
     def connect(self) -> Iterator[Any]:
         if self.kind == "postgres":
             import psycopg2
 
             conn = psycopg2.connect(self.url, connect_timeout=10)
+            schema = self.schema()
+            if schema:
+                with conn.cursor() as cur:
+                    cur.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
+                    cur.execute(f'SET search_path TO "{schema}"')
+                conn.commit()
         else:
             path = self.url.replace("sqlite:///", "", 1)
             Path(path).parent.mkdir(parents=True, exist_ok=True)
