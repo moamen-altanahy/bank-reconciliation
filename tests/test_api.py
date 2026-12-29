@@ -152,6 +152,15 @@ def test_upload_rejects_a_broken_file(client):
     assert response.json()["error"]["code"] == "invalid_file"
 
 
+def test_refused_write_carries_the_same_request_id_in_body_and_header(client, monkeypatch):
+    monkeypatch.setenv("RECON_WRITE_KEY", "secret-key")
+    response = client.post("/api/runs")
+    assert response.status_code == 401
+    body = response.json()["error"]
+    assert body["request_id"]
+    assert body["request_id"] == response.headers["x-request-id"]
+
+
 def test_write_key_is_enforced_when_configured(client, monkeypatch):
     monkeypatch.setenv("RECON_WRITE_KEY", "secret-key")
     assert client.post("/api/runs").status_code == 401

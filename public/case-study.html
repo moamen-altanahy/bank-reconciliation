@@ -104,7 +104,15 @@
     <li><strong>API:</strong> FastAPI with a portable data layer over Postgres (Neon) in production and SQLite in tests, so the queries the tests exercise are the queries production runs.</li>
     <li><strong>Tests:</strong> unit tests per rule, golden tests that assert the planted discrepancies are found and nothing extra, API tests, validation tests, and a performance test on a 20,000-line statement.</li>
     <li><strong>CI:</strong> GitHub Actions runs the suite on SQLite and on a real Postgres service container, then publishes the numbers on this page and on the workspace badge. No figure here is typed by hand.</li>
-    <li><strong>Security and reliability:</strong> input validation with row-level errors, request ids, security headers, per-IP rate limits, an optional API key for writes, and a documented error envelope.</li>
+    <li><strong>Security and reliability:</strong> input validation with row-level errors, request ids in both the header and the error body, security headers, per-IP rate limits, and a write key that every write needs except the preview. Run reconciliation stays open to a visitor because it reconciles the seeded quarter in a throwaway database and writes nothing to the shared one.</li>
+  </ul>
+
+  <h2>Where it runs</h2>
+  <ul>
+    <li><strong>Production:</strong> <a href="https://mizan-recon.vercel.app">mizan-recon.vercel.app</a>, built from <code>main</code>.</li>
+    <li><strong>Staging:</strong> <a href="https://mizan-recon-git-staging-moamen2006computer-4194.vercel.app">the staging branch deployment</a>, built from <code>staging</code> on its own schema in the same Postgres cluster, with its own write key. Its run list is separate from production's, so a change is tried on a copy of the book before it reaches the real one.</li>
+    <li><strong>Walkthrough:</strong> a <a href="https://moamen-altanahy.github.io/videos/mizan-reconciliation.mp4">short captioned video</a> of the workspace, the discrepancy register, the drill-down and this page.</li>
+    <li><strong>Monitoring:</strong> <code>/api/health</code> opens the database rather than describing it and answers 503 when it cannot, every request writes one JSON log line carrying its request id, and a GitHub Action calls health every fifteen minutes and opens an issue when it does not answer 200.</li>
   </ul>
 
   <h2>What it does not do</h2>
@@ -123,6 +131,7 @@
     <p><strong>المشكلة:</strong> في نهاية كل فترة عندك ثلاث سجلات لنفس الفلوس: كشف البنك، دفتر المبيعات بالفواتير، وتقرير التحصيل. الأرقام مش بتتفق، والسبب مش غموض، السبب إن الحالات كتير: رسوم بياخدها مزود الدفع، عميل بيدفع فاتورتين بتحويل واحد، إيداع بيتأخر أيام، قيد متكرر، ودفعة مش واصلة البنك خالص.</p>
     <p><strong>الحل:</strong> أداة بتقرأ الملفات الثلاثة وتطابقها سطر بسطر بقواعد ثابتة وواضحة، وكل فرق بيطلع بيتصنّف باسمه (رسوم بنك، فرق تقريب، دفعة زائدة أو ناقصة، فرق توقيت، قيد مكرر، فاتورة مش موجودة، إيداع مجمّع، إيراد مجهول)، ومعه سبب مكتوب بوضوح والإجراء المحاسبي اللي يقفله.</p>
     <p><strong>النتيجة في العينة:</strong> 113 سطر بنك، 119 فاتورة، 111 عملية تحصيل، نسبة مطابقة 97.3%، و18 فرق كلهم مفسّرين، وصفر جنيه غير مبرّر في البنك. البيانات كلها مُصنّعة (أسماء شركات وهمية وأرقام مولّدة) ومفيش أي بيانات عميل حقيقي.</p>
+    <p><strong>وين بيشتغل:</strong> نسخة إنتاج على <a href="https://mizan-recon.vercel.app">mizan-recon.vercel.app</a> من فرع main، ونسخة staging من فرع staging على schema لوحدها في نفس قاعدة البيانات ومفتاح كتابة خاص بيها، وقائمة التشغيل فيها منفصلة عن الإنتاج. فيه كمان <a href="https://moamen-altanahy.github.io/videos/mizan-reconciliation.mp4">فيديو قصير بالشرح</a>، وفحص صحة كل ربع ساعة بيفتح قاعدة البيانات ويسيب سطر JSON لكل طلب.</p>
     <p><strong>الحدود:</strong> مفيش ربط مباشر بالبنك (الملف CSV)، عملة واحدة، والقواعد ثابتة مش متعلّمة، وده مقصود علشان المراجعة.</p>
   </section>
 

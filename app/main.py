@@ -72,6 +72,7 @@ def _rate_limited(bucket: str, limit: int, window_seconds: int) -> bool:
 @app.middleware("http")
 async def platform_middleware(request: Request, call_next):
     request_id = request.headers.get("x-request-id") or f"req-{uuid.uuid4().hex[:12]}"
+    request.state.request_id = request_id
     is_write = request.method in {"POST", "PUT", "PATCH", "DELETE"}
     client = request.client.host if request.client else "unknown"
     limit, window = (60, 3600) if is_write else (300, 60)
@@ -117,11 +118,16 @@ async def platform_middleware(request: Request, call_next):
     return response
 
 
+def _request_id(request: Request) -> str | None:
+    """The id the response carries, so an error body and a log line can be tied together."""
+    return getattr(request.state, "request_id", None) or request.headers.get("x-request-id")
+
+
 @app.exception_handler(IngestError)
 async def ingest_error_handler(request: Request, exc: IngestError):
     return JSONResponse(
         {"error": {"code": "invalid_file", "message": exc.message, "details": exc.errors,
-                   "request_id": request.headers.get("x-request-id")}},
+                   "request_id": _request_id(request)}},
         status_code=422,
     )
 
@@ -130,7 +136,7 @@ async def ingest_error_handler(request: Request, exc: IngestError):
 async def http_error_handler(request: Request, exc: HTTPException):
     return JSONResponse(
         {"error": {"code": exc.status_code, "message": exc.detail,
-                   "request_id": request.headers.get("x-request-id")}},
+                   "request_id": _request_id(request)}},
         status_code=exc.status_code,
     )
 
