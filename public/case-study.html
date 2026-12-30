@@ -28,6 +28,12 @@
   .ar h2 { margin-top: 12px; }
   .cs ul { padding-left: 20px; }
   @media (max-width: 760px) { .cs .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  /* On a phone the four columns fit once the padding and the type are smaller, so a
+     reader sees whole amounts instead of a column cut at the edge. */
+  @media (max-width: 560px) {
+    .cs table { font-size: 12.5px; }
+    .cs th, .cs td { padding: 7px 6px; }
+  }
 </style>
 </head>
 <body>
