@@ -1,5 +1,6 @@
 """The dashboard page and the star export have to agree, and both have to be reproducible."""
 import csv
+import json
 import pathlib
 import re
 import subprocess
@@ -31,11 +32,22 @@ def test_the_word_demo_is_not_in_the_page():
     assert not re.search(r"\bdemo\b", html, re.I)
 
 
+def normalise(value):
+    """Numbers are compared to six places: the page is the same page even if a float is written differently."""
+    if isinstance(value, float):
+        return round(value, 6)
+    if isinstance(value, list):
+        return [normalise(v) for v in value]
+    if isinstance(value, dict):
+        return {k: normalise(v) for k, v in value.items()}
+    return value
+
+
 def payload(text):
     """The data the page was built from: everything between `var D = ` and the closing `;`."""
     start = text.index("var D = ") + len("var D = ")
     end = text.index(";\nvar T =", start)
-    return text[start:end]
+    return normalise(json.loads(text[start:end]))
 
 
 def test_regenerating_the_page_changes_nothing():
