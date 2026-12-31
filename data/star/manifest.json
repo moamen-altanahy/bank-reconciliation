@@ -1,0 +1,36 @@
+{
+  "payments": {
+    "source": "data/payments.csv",
+    "rows": 111,
+    "columns": [
+      "payment_ref",
+      "invoice_no",
+      "payer",
+      "paid_date",
+      "amount",
+      "fee",
+      "method"
+    ]
+  },
+  "sales_ledger": {
+    "source": "data/sales_ledger.csv",
+    "rows": 119,
+    "columns": [
+      "invoice_no",
+      "customer",
+      "issue_date",
+      "due_date",
+      "amount"
+    ]
+  },
+  "bank_statement": {
+    "source": "data/bank_statement.csv",
+    "rows": 113,
+    "columns": [
+      "date",
+      "description",
+      "reference",
+      "amount"
+    ]
+  }
+}

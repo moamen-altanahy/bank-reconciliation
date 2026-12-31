@@ -1,0 +1,119 @@
+{
+  "slug": "bank-reconciliation",
+  "title": {
+    "en": "Mizan: 111 payments against the bank, and where they disagree",
+    "ar": "ميزان: 111 دفعة مقابل البنك، وفين بيختلفوا"
+  },
+  "sub": {
+    "en": "The 111 payments received and the 113 bank lines the tool reconciles them against, from the app's own data files. The 14 discrepancies in them are planted on purpose so the engine can be tested.",
+    "ar": "الـ111 دفعة المستلمة و113 حركة بنك الأداة بتطابق بيهم، من ملفات بيانات التطبيق نفسها. الـ14 فرق اللي فيهم مزروعين بقصد عشان المحرك يتِست عليهم."
+  },
+  "fact": "payments.csv",
+  "measure": "amount",
+  "measure_label": {
+    "en": "amount received",
+    "ar": "المبلغ المستلم"
+  },
+  "date_key": "paid_date",
+  "series_by": "date",
+  "series_label": {
+    "en": "amount received by day",
+    "ar": "المبلغ المستلم باليوم"
+  },
+  "bars": {
+    "dim": "payer",
+    "value": "amount",
+    "top": 8
+  },
+  "bars_label": {
+    "en": "amount received by payer",
+    "ar": "المبلغ المستلم من كل عميل"
+  },
+  "slices": {
+    "col": "method",
+    "value": "amount"
+  },
+  "slices_label": {
+    "en": "by payment method",
+    "ar": "حسب طريقة الدفع"
+  },
+  "kpis": [
+    {
+      "kind": "count",
+      "of": "payment_ref",
+      "label": {
+        "en": "payments",
+        "ar": "دفعة"
+      }
+    },
+    {
+      "kind": "sum",
+      "col": "amount",
+      "label": {
+        "en": "received",
+        "ar": "المستلم"
+      }
+    },
+    {
+      "kind": "sum",
+      "col": "fee",
+      "label": {
+        "en": "fees",
+        "ar": "العمولات"
+      }
+    },
+    {
+      "kind": "mean",
+      "col": "amount",
+      "label": {
+        "en": "average payment",
+        "ar": "متوسط الدفعة"
+      }
+    },
+    {
+      "kind": "count",
+      "of": "payer",
+      "label": {
+        "en": "payers",
+        "ar": "عميل"
+      }
+    }
+  ],
+  "table": {
+    "cols": [
+      "paid_date",
+      "payment_ref",
+      "payer",
+      "invoice_no",
+      "amount"
+    ],
+    "sort": "amount",
+    "n": 8
+  },
+  "labels": {
+    "paid_date": {
+      "en": "paid",
+      "ar": "الدفع"
+    },
+    "payment_ref": {
+      "en": "payment",
+      "ar": "الدفعة"
+    },
+    "payer": {
+      "en": "payer",
+      "ar": "العميل"
+    },
+    "invoice_no": {
+      "en": "invoice",
+      "ar": "الفاتورة"
+    },
+    "amount": {
+      "en": "amount",
+      "ar": "المبلغ"
+    }
+  },
+  "foot": {
+    "en": "",
+    "ar": ""
+  }
+}
