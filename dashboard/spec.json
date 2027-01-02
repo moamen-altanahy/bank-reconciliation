@@ -115,5 +115,11 @@
   "foot": {
     "en": "",
     "ar": ""
+  },
+  "translations": {
+    "card": "بطاقة",
+    "bank_transfer": "تحويل بنكي",
+    "cheque": "شيك",
+    "instapay": "إنستاباي"
   }
 }
